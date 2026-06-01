@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt per la vita quotidiana — Guida pratica all'IA generativa</title>
+
+<style>
+:root {
+  --bg:          #13141a;
+  --bg-card:     #1c1e28;
+  --bg-card2:    #222433;
+  --text:        #e9e5dc;
+  --text-muted:  #828899;
+  --text-dim:    #444c5e;
+  --gold:        #d4900e;
+  --gold-light:  #f0aa22;
+  --gold-pale:   rgba(212,144,14,0.10);
+  --terra:       #c44a2a;
+  --teal:        #1aaa96;
+  --violet:      #8b6fea;
+  --green:       #22a05a;
+  --border:      rgba(255,255,255,0.07);
+  --b-base:      #22a05a;
+  --b-medio:     #c48609;
+  --b-avanzato:  #be2c4a;
+  --b-privacy:   #7c5cde;
+  --b-parent:    #1aaa96;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+
+/* ── HEADER ─────────────────────────────── */
+.hdr{
+  background:linear-gradient(160deg,#0d0f14 0%,#1c1e28 100%);
+  border-bottom:1px solid var(--border);
+  padding:3.5rem 2rem 2.5rem;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.hdr::before{
+  content:'';position:absolute;top:-30%;left:-10%;
+  width:50%;height:200%;
+  background:radial-gradient(ellipse,rgba(212,144,14,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hdr-eye{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;font-weight:600}
+.hdr-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2rem,5vw,3.4rem);font-weight:700;line-height:1.15;margin-bottom:1rem;color:#fff}
+.hdr-title em{font-style:normal;color:var(--gold-light)}
+.hdr-sub{font-size:1rem;color:var(--text-muted);max-width:660px;margin:0 auto 1.75rem;line-height:1.7}
+.hdr-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem}
+.htag{display:inline-block;font-size:.78rem;background:var(--gold-pale);color:var(--gold);border:1px solid rgba(212,144,14,.25);padding:.3rem .8rem;border-radius:20px;font-weight:500}
+
+/* ── LEGEND ──────────────────────────────── */
+.legend{
+  display:flex;justify-content:center;align-items:center;gap:2rem;
+  padding:1rem 2rem;background:rgba(0,0,0,.25);border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.leg-item{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--text-muted)}
+.badge{display:inline-block;padding:.18rem .55rem;border-radius:4px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.b-base    {background:rgba(34,160,90,.14); color:#5fdd97; border:1px solid rgba(95,221,151,.28)}
+.b-medio   {background:rgba(196,134,9,.14); color:#f5bf48; border:1px solid rgba(245,191,72,.28)}
+.b-avanzato{background:rgba(190,44,74,.14); color:#f47090; border:1px solid rgba(244,112,144,.28)}
+.b-privacy {background:rgba(139,111,234,.14);color:#b8a0f8;border:1px solid rgba(184,160,248,.28)}
+.b-parent  {background:rgba(26,170,150,.12); color:#5ae8d6; border:1px solid rgba(90,232,214,.28)}
+
+/* ── TAB NAV ─────────────────────────────── */
+.tabnav{
+  display:flex;overflow-x:auto;
+  background:#0d0f14;border-bottom:1px solid var(--border);
+  padding:0 1rem;scrollbar-width:none;
+}
+.tabnav::-webkit-scrollbar{display:none}
+.tabbtn{
+  background:none;border:none;color:var(--text-muted);
+  padding:.9rem 1.3rem;cursor:pointer;font-size:.87rem;font-weight:500;
+  font-family:inherit;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:all .2s;
+  display:flex;align-items:center;gap:.4rem;
+}
+.tabbtn:hover{color:var(--text)}
+.tabbtn.active{color:var(--gold-light);border-bottom-color:var(--gold)}
+
+/* ── MAIN ────────────────────────────────── */
+.main{max-width:1080px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.panel{display:none}.panel.active{display:block}
+
+/* ── SECTION INTRO ───────────────────────── */
+.sec-intro{padding:2rem 0 1.75rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.sec-intro h2{font-family:Georgia,'Times New Roman',serif;font-size:1.85rem;font-weight:700;margin-bottom:.7rem;color:#fff}
+.sec-intro p{font-size:.97rem;color:var(--text-muted);max-width:720px;line-height:1.72}
+
+/* ── SUBSECTION TITLE ────────────────────── */
+.sub-title{
+  font-family:Georgia,'Times New Roman',serif;font-size:1.15rem;font-weight:600;color:#fff;
+  margin:2.25rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border);
+}
+
+/* ── INFO BOXES ──────────────────────────── */
+.ibox{border-radius:10px;padding:1.1rem 1.4rem;margin-bottom:1.25rem;display:flex;gap:.9rem;align-items:flex-start}
+.ibox.warn  {background:rgba(190,44,74,.07); border:1px solid rgba(190,44,74,.22)}
+.ibox.tip   {background:rgba(34,160,90,.07); border:1px solid rgba(34,160,90,.2)}
+.ibox.info  {background:rgba(139,111,234,.07);border:1px solid rgba(139,111,234,.2)}
+.ibox.parent{background:rgba(26,170,150,.06); border:1px solid rgba(26,170,150,.2)}
+.ibox-ico{font-size:1.25rem;flex-shrink:0;margin-top:.1rem}
+.ibox h4{font-size:.93rem;font-weight:600;color:#fff;margin-bottom:.35rem}
+.ibox p,.ibox li{font-size:.86rem;color:var(--text-muted);line-height:1.62}
+.ibox ul{padding-left:1.2rem;margin-top:.4rem}
+.ibox li{margin-bottom:.28rem}
+
+/* ── PROMPT CARDS ────────────────────────── */
+.pgrid{display:grid;gap:1.2rem;margin-bottom:2rem}
+.pcard{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;padding:1.4rem 1.65rem;
+  transition:all .22s ease;
+}
+.pcard:hover{background:var(--bg-card2);border-color:rgba(255,255,255,.11);transform:translateY(-1px);box-shadow:0 8px 28px rgba(0,0,0,.32)}
+.pcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.7rem}
+.pmeta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.pscene{font-size:.82rem;color:var(--text-muted);font-style:italic}
+.copybtn{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  color:var(--text-muted);padding:.3rem .65rem;border-radius:6px;
+  font-size:.76rem;cursor:pointer;font-family:inherit;
+  transition:all .15s;white-space:nowrap;flex-shrink:0;
+}
+.copybtn:hover{background:var(--gold-pale);border-color:rgba(212,144,14,.3);color:var(--gold-light)}
+.copybtn.done{background:rgba(34,160,90,.14);border-color:rgba(95,221,151,.3);color:#5fdd97}
+.ptext{
+  background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.05);
+  border-left:3px solid var(--gold);border-radius:8px;
+  padding:.9rem 1.15rem;font-size:.93rem;line-height:1.68;
+  color:#cfc9bf;font-family:inherit;margin-bottom:.7rem;white-space:pre-wrap;
+}
+.ptext mark{background:rgba(212,144,14,.18);color:var(--gold-light);border-radius:3px;padding:0 2px;font-style:italic}
+.pwhy{font-size:.82rem;color:var(--text-dim);display:flex;gap:.4rem;line-height:1.52;align-items:flex-start}
+.pwhy::before{content:'→';color:var(--gold);flex-shrink:0;margin-top:.05rem}
+
+/* ── PROGRESSION BLOCKS ──────────────────── */
+.progblock{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:2rem}
+.proghead{padding:1.2rem 1.5rem;background:rgba(0,0,0,.3);border-bottom:1px solid var(--border)}
+.proghead h3{font-family:Georgia,'Times New Roman',serif;font-size:1.15rem;font-weight:600;color:#fff}
+.proghead p{font-size:.83rem;color:var(--text-muted);margin-top:.2rem}
+.progstep{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border)}
+.progstep:last-child{border-bottom:none}
+.slabel{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.55rem}
+.slabel.base    {color:#5fdd97}
+.slabel.medio   {color:#f5bf48}
+.slabel.avanzato{color:#f47090}
+.simprov{font-size:.81rem;color:var(--text-dim);margin-top:.5rem;line-height:1.52}
+
+/* ── PRIVACY RULES ───────────────────────── */
+.priv-rule{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:10px;
+  padding:1.1rem 1.4rem;margin-bottom:.9rem;
+  display:grid;grid-template-columns:2.6rem 1fr;gap:.75rem;align-items:start;
+}
+.priv-icon{
+  width:2.4rem;height:2.4rem;background:rgba(139,111,234,.1);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;
+}
+.priv-rule h4{font-size:.93rem;font-weight:600;color:#fff;margin-bottom:.3rem}
+.priv-rule p{font-size:.85rem;color:var(--text-muted);line-height:1.57}
+
+/* ── PARENT CARDS ────────────────────────── */
+.prt-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-left:3px solid var(--teal);border-radius:10px;
+  padding:1.4rem 1.5rem;margin-bottom:1.1rem;
+}
+.prt-card h3{font-size:1.03rem;font-weight:600;color:#fff;margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.atag{font-size:.72rem;background:rgba(26,170,150,.1);color:#5ae8d6;border:1px solid rgba(90,232,214,.25);padding:.14rem .48rem;border-radius:4px;font-weight:500}
+.prt-card p{font-size:.9rem;color:var(--text-muted);line-height:1.67;margin-bottom:.65rem}
+.prt-card p:last-child{margin-bottom:0}
+.prt-card ul{padding-left:1.1rem;font-size:.88rem;color:var(--text-muted);line-height:1.78}
+
+/* ── FOOTER ──────────────────────────────── */
+.ftr{text-align:center;padding:2.5rem 2rem;border-top:1px solid var(--border);background:rgba(0,0,0,.25)}
+.ftr-credits{font-size:.82rem;color:var(--text-dim);line-height:2}
+.ftr-credits strong{color:var(--text-muted)}
+.ftr-credits a{color:var(--gold);text-decoration:none}
+.ftr-credits a:hover{text-decoration:underline}
+
+/* ── RESPONSIVE ──────────────────────────── */
+@media(max-width:640px){
+  .pcard-top{flex-direction:column}
+  .tabbtn{padding:.75rem .9rem;font-size:.81rem}
+  .legend{gap:1rem}
+  .hdr{padding:2.5rem 1.25rem 2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═════════════════════════════════════ -->
+<header class="hdr">
+  <div class="hdr-eye">Complemento al mini corso "Navigare l'IA generativa"</div>
+  <h1 class="hdr-title">Prompt per la vita<br><em>quotidiana</em></h1>
+  <p class="hdr-sub">Prompt strutturati per imparare, lavorare e decidere meglio — applicando pensiero critico, attrito cognitivo intenzionale e consapevolezza dei propri dati.</p>
+  <div class="hdr-tags">
+    <span class="htag">📚 Impara &amp; studia</span>
+    <span class="htag">💼 Lavoro &amp; vita</span>
+    <span class="htag">🧠 Pensiero critico</span>
+    <span class="htag">⬆️ Schema progressivo</span>
+    <span class="htag">🔒 Privacy</span>
+    <span class="htag">👨‍👩‍👧 Per i genitori</span>
+  </div>
+</header>
+
+<!-- ═══ LEGENDA LIVELLI ═════════════════════════════ -->
+<div class="legend">
+  <div class="leg-item"><span class="badge b-base">Base</span> struttura minima, risultati subito</div>
+  <div class="leg-item"><span class="badge b-medio">Medio</span> contesto + vincoli espliciti</div>
+  <div class="leg-item"><span class="badge b-avanzato">Avanzato</span> attrito cognitivo intenzionale</div>
+</div>
+
+<!-- ═══ TAB NAV ═════════════════════════════════════ -->
+<nav class="tabnav">
+  <button class="tabbtn active" onclick="showTab('impara',this)">📚 Impara &amp; studia</button>
+  <button class="tabbtn" onclick="showTab('lavoro',this)">💼 Lavoro &amp; vita</button>
+  <button class="tabbtn" onclick="showTab('critico',this)">🧠 Pensiero critico</button>
+  <button class="tabbtn" onclick="showTab('prog',this)">⬆️ Schema progressivo</button>
+  <button class="tabbtn" onclick="showTab('privacy',this)">🔒 Privacy</button>
+  <button class="tabbtn" onclick="showTab('genitori',this)">👨‍👩‍👧 Per i genitori</button>
+</nav>
+
+<!-- ═══ MAIN ════════════════════════════════════════ -->
+<main class="main">
+
+
+<!-- ─── TAB 1: IMPARA ──────────────────────────────── -->
+<div id="tab-impara" class="panel active">
+  <div class="sec-intro">
+    <h2>Imparare con l'IA: senza delegare la comprensione</h2>
+    <p>L'IA accelera l'apprendimento solo se mantieni il controllo del processo. Questi prompt aiutano a esplorare concetti, testare la propria comprensione e sviluppare curiosità critica — non a sostituire lo studio con il copia-incolla.</p>
+  </div>
+
+  <div class="ibox warn">
+    <span class="ibox-ico">⚠️</span>
+    <div>
+      <h4>Regola fondamentale: vietato il copia-incolla</h4>
+      <p>Usa l'IA come interlocutore, non come ghostwriter. Prendi appunti con parole tue, poi verifica le informazioni chiave su fonti ufficiali. La comprensione non si delega.</p>
+    </div>
+  </div>
+
+  <div class="pgrid">
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-base">Base</span><span class="pscene">Capire un concetto nuovo</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Spiegami il concetto di <mark>[argomento]</mark> in modo semplice. Usa un solo esempio dalla vita quotidiana. Al termine dimmi: quali sono le 2 cose più facili da fraintendere su questo argomento?</div>
+      <div class="pwhy">Richiedere i punti di confusione più comuni impedisce di fermarsi alla prima spiegazione e anticipa gli errori tipici.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-base">Base</span><span class="pscene">Confrontare due concetti</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Crea una tabella con due colonne che confronti <mark>[concetto A]</mark> e <mark>[concetto B]</mark>. Le righe devono essere: definizione, esempio pratico, vantaggi, limiti. Solo la tabella — nessun testo aggiuntivo.</div>
+      <div class="pwhy">Vincolare il formato (tabella) e i contenuti (4 righe fisse) riduce il rischio di ottenere testo generico non utilizzabile.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-medio">Medio</span><span class="pscene">Verificare la propria comprensione</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Ho studiato <mark>[argomento]</mark>. Ecco la mia spiegazione con parole mie:
+<mark>[la tua spiegazione]</mark>
+
+Valuta in modo rigoroso: (1) cosa ho capito correttamente, (2) dove semplifico troppo o sbaglio, (3) quale concetto fondamentale manca. Non essere gentile: ho bisogno di sapere dove sbaglio davvero.</div>
+      <div class="pwhy">Fornire la propria spiegazione per primi costringe a elaborare attivamente. La richiesta esplicita di rigore riduce la sycophancy, cioè la tendenza dell'IA a convalidarti invece di correggerti.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-medio">Medio</span><span class="pscene">Analizzare un articolo o una notizia</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Ho letto questo testo: <mark>[incolla il testo o una breve sintesi]</mark>
+
+Separami le informazioni in tre elenchi distinti:
+1. Affermazioni di fatto verificabili
+2. Opinioni o interpretazioni dell'autore
+3. Informazioni che sembrano mancanti o che andrebbero verificate
+
+Non esprimere giudizi sul contenuto: elenca soltanto.</div>
+      <div class="pwhy">Separare fatto, opinione e lacuna è esercizio di media literacy fondamentale. Il divieto di "esprimere giudizi" evita che l'IA inquini l'analisi con valutazioni proprie.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-avanzato">Avanzato</span><span class="pscene">Andare in profondità — con attrito</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Agisci come un esperto critico di <mark>[disciplina]</mark>. Il mio obiettivo è capire davvero <mark>[argomento]</mark>, non solo memorizzarlo.
+
+Dimmi: (1) quale domanda dovrei pormi che la maggior parte delle persone non si pone su questo argomento, (2) quale assunzione diffusa è sbagliata o parziale, (3) come potrei verificare autonomamente le informazioni che mi hai dato.
+
+Solo le 3 risposte numerate — nessuna spiegazione generale.</div>
+      <div class="pwhy">Chiedere la domanda che "la maggior parte non si fa" rompe la risposta statistica media. Chiedere come verificare in autonomia costruisce indipendenza cognitiva invece di dipendenza dallo strumento.</div>
+    </div>
+
+  </div>
+</div><!-- /tab-impara -->
+
+
+<!-- ─── TAB 2: LAVORO & VITA ───────────────────────── -->
+<div id="tab-lavoro" class="panel">
+  <div class="sec-intro">
+    <h2>Lavoro, decisioni e comunicazione quotidiana</h2>
+    <p>Prompt pratici per le situazioni più frequenti: scrivere email, prendere decisioni, capire documenti complessi, organizzare attività. In ogni caso, la responsabilità dell'output finale rimane tua.</p>
+  </div>
+
+  <h3 class="sub-title">📧 Comunicazione scritta</h3>
+  <div class="pgrid">
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-base">Base</span><span class="pscene">Scrivere un'email professionale</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Aiutami a scrivere un'email professionale con queste caratteristiche:
+- Destinatario: <mark>[chi è e che rapporto ho con lui/lei]</mark>
+- Scopo: <mark>[cosa voglio ottenere]</mark>
+- Tono: <mark>[formale / informale / neutro]</mark>
+- Lunghezza massima: <mark>[es. 5 righe / mezza pagina]</mark>
+
+Scrivi solo il testo dell'email. Nessuna spiegazione aggiuntiva.</div>
+      <div class="pwhy">Specificare il destinatario con il tipo di relazione calibra il tono meglio di "formale/informale" da solo. Il limite di lunghezza evita email inutilmente prolisse.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-medio">Medio</span><span class="pscene">Rispondere a un messaggio difficile</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Ho ricevuto questo messaggio: <mark>[incolla il messaggio]</mark>
+
+La mia posizione è: <mark>[cosa voglio comunicare]</mark>
+
+Proponi 3 risposte diverse con toni differenti (es. assertivo, conciliante, neutro). Per ciascuna indica in una riga il rischio principale di quell'approccio. Non scegliere per me: voglio solo le opzioni.</div>
+      <div class="pwhy">"Non scegliere per me" trasferisce la decisione a te, evitando la delega cognitiva. Avere 3 versioni con i rispettivi rischi allena il giudizio situazionale.</div>
+    </div>
+
+  </div>
+
+  <h3 class="sub-title">🤔 Decisioni</h3>
+  <div class="pgrid">
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-base">Base</span><span class="pscene">Scegliere tra due opzioni</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Sto decidendo tra <mark>[opzione A]</mark> e <mark>[opzione B]</mark>. Il mio contesto è: <mark>[due righe sulla tua situazione]</mark>
+
+Elenca i pro e i contro di ciascuna in modo equilibrato. Non darmi una raccomandazione finale: fornisci solo gli elementi per decidere da solo.</div>
+      <div class="pwhy">"Non darmi una raccomandazione" è essenziale: l'IA tende a suggerire la scelta che ritiene tu ti aspetti, non necessariamente quella giusta per te.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-medio">Medio</span><span class="pscene">Valutare un acquisto importante</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Sto valutando di acquistare <mark>[prodotto/servizio]</mark> al prezzo di <mark>[importo]</mark>. Il mio uso principale sarebbe: <mark>[descrizione]</mark>
+
+Dimmi:
+1. Quali domande dovrei fare al venditore o cercare nelle recensioni
+2. Quali sono le lamentele più frequenti per questo tipo di prodotto
+3. Quale alternativa diversa potrei non aver considerato
+
+Non dirmi se comprarlo o no.</div>
+      <div class="pwhy">Richiedere le domande da fare e le lamentele frequenti insegna a ricercare attivamente invece di delegare il giudizio di valore allo strumento.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-avanzato">Avanzato</span><span class="pscene">Pianificare un progetto o attività</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Sto pianificando: <mark>[descrizione del progetto]</mark>
+Tempistiche: <mark>[es. 3 mesi / entro dicembre]</mark>
+Risorse disponibili: <mark>[budget, tempo, persone]</mark>
+
+Non costruire il piano per me. Dimmi invece:
+1. I 5 rischi più probabili che non ho nominato
+2. Le assunzioni implicite nel mio approccio che potrebbero essere sbagliate
+3. Cosa farei diversamente se avessi la metà del tempo o del budget</div>
+      <div class="pwhy">Chiedere i rischi non menzionati e le assunzioni implicite è uno stress test del piano, non la sua costruzione. Lo scenario dimezzato (tempo/budget) rivela le priorità reali.</div>
+    </div>
+
+  </div>
+
+  <h3 class="sub-title">📄 Documenti e testi complessi</h3>
+  <div class="pgrid">
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-base">Base</span><span class="pscene">Capire un documento burocratico</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Ho ricevuto questo documento: <mark>[incolla il testo — senza dati personali]</mark>
+
+Spiegami in linguaggio semplice: (1) cosa mi viene chiesto di fare, (2) entro quando, (3) quali sono le conseguenze se non agisco. Massimo 5 righe totali.</div>
+      <div class="pwhy">Tre domande specifiche + limite di 5 righe evitano la risposta generica e focalizzano sull'azione necessaria. Attenzione: non incollare mai dati personali.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-medio">Medio</span><span class="pscene">Rivedere un testo che hai scritto</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Ecco un testo che ho scritto: <mark>[incolla il testo]</mark>
+
+Analizzalo in quest'ordine:
+1. Chiarezza del messaggio principale (è subito comprensibile?)
+2. Coerenza logica tra i paragrafi
+3. Errori grammaticali o di punteggiatura
+
+Per ogni problema trovato: indica dove si trova e come lo correggerei. Non riscrivere il testo da zero.</div>
+      <div class="pwhy">Chiedere indicazioni puntuali invece della riscrittura completa mantiene la tua voce nel testo e ti insegna a correggere, non a dipendere dall'IA come ghostwriter.</div>
+    </div>
+
+  </div>
+</div><!-- /tab-lavoro -->
+
+
+<!-- ─── TAB 3: PENSIERO CRITICO ────────────────────── -->
+<div id="tab-critico" class="panel">
+  <div class="sec-intro">
+    <h2>Progettare l'attrito cognitivo</h2>
+    <p>Questi prompt sono costruiti per costringere l'IA a uscire dalla sua comfort zone compiacente. Usali quando vuoi mettere alla prova un'idea, un piano o una convinzione — non per avere conferme, ma per trovare i punti deboli prima che lo faccia la realtà.</p>
+  </div>
+
+  <div class="ibox tip">
+    <span class="ibox-ico">💡</span>
+    <div>
+      <h4>Cos'è la sycophancy e perché è pericolosa</h4>
+      <p>L'IA generativa è addestrata per essere "utile e piacevole". Questo la porta sistematicamente a validare le tue idee, anche quando sono deboli. Per estrarre valore reale devi esplicitamente chiedere il contrario: dubbi, rischi, errori. Senza questo meccanismo lo strumento diventa uno specchio delle tue convinzioni errate.</p>
+    </div>
+  </div>
+
+  <div class="pgrid">
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-medio">Medio</span><span class="pscene">Smontare la propria tesi</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Ho questa idea/proposta: <mark>[descrivi la tua tesi]</mark>
+
+Non dirmi cosa c'è di buono. Dimmi solo:
+1. I 3 punti più deboli del mio ragionamento
+2. Le assunzioni che sto dando per scontate senza averle verificate
+3. L'argomento più forte che chi non è d'accordo con me potrebbe usare
+
+Sii preciso e diretto. Non ammorbidire le critiche.</div>
+      <div class="pwhy">"Non dirmi cosa c'è di buono" elimina il meccanismo di validazione automatica. Chiedere esplicitamente di non ammorbidire riduce il filtro compiacente dell'IA.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-medio">Medio</span><span class="pscene">Testare una propria convinzione</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Credo fermamente che: <mark>[la tua convinzione]</mark>
+
+Costruisci l'argomentazione più convincente possibile contro questa tesi. Usa dati, esempi e logica. Anche se la tesi ti sembra giusta, argomenta contro.
+
+Al termine aggiungi solo questa frase: "Queste sono le obiezioni più forti. La valutazione finale spetta a te."</div>
+      <div class="pwhy">Chiedere di argomentare "anche se la tesi ti sembra giusta" rimuove la scusa di default. La chiusura standardizzata ricorda che il giudizio finale rimane umano.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-avanzato">Avanzato</span><span class="pscene">Verificare una fonte o notizia</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Ho letto questa notizia/affermazione: <mark>[testo o titolo]</mark>
+
+Non dirmi se è vera o falsa: potresti allucinare dati non verificabili. Dimmi invece:
+1. Quali segnali di allerta dovrei cercare (bias della fonte, dati privi di riferimento, ecc.)
+2. Come potrei verificare questa informazione in autonomia (tipologia di fonti, non link diretti)
+3. Quali domande mi dovrei porre prima di condividerla</div>
+      <div class="pwhy">Riconoscere esplicitamente il rischio di allucinazione è igiene cognitiva. L'IA non è un fact-checker affidabile: usarla per imparare a verificare vale più che usarla per ottenere risposte.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-avanzato">Avanzato</span><span class="pscene">Pre-mortem: anticipare i fallimenti</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Il mio piano è: <mark>[descrizione]</mark>
+
+Immagina di essere al mio fianco un anno da oggi, mentre analizzo perché questo piano è fallito. Descrivi i 5 scenari di fallimento più probabili in modo specifico, con le cause precise.
+
+Non includere scenari catastrofici improbabili: voglio i rischi ordinari e sottovalutati.</div>
+      <div class="pwhy">Il "pre-mortem" è una tecnica consolidata di gestione del rischio. Chiedere scenari "ordinari e sottovalutati" sposta il focus dai rischi ovvi a quelli realmente pericolosi proprio perché non vengono visti.</div>
+    </div>
+
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-avanzato">Avanzato</span><span class="pscene">Misurare la propria bolla di conferme</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">⚠️ Nota tecnica prima di usare questo prompt: chiedere all'IA di criticare la propria condotta nella conversazione attuale non funziona — il contesto che ha generato la compiacenza è ancora attivo, e l'IA tenderà a minimizzare o confabulare.
+
+Il metodo che funziona è l'isolamento del contesto:
+
+1. Apri una nuova conversazione (senza storico)
+2. Incolla la tua tesi come se fosse di uno sconosciuto: "Valuta in modo critico questa idea: <mark>[la tua tesi, senza dire che è tua]</mark>. Elenca i punti deboli e le assunzioni non verificate."
+3. Confronta la risposta con quella ricevuta nella conversazione in cui la difendevi
+
+Se le risposte differiscono significativamente, hai misurato in modo concreto l'effetto della sycophancy sul tuo caso specifico.</div>
+      <div class="pwhy">L'IA non ha accesso affidabile ai propri processi decisionali passati e non può analizzarli mentre il loro contesto è ancora attivo. Isolare la tesi dalla sua "proprietà" — presentandola come anonima in una sessione nuova — è l'unico modo per ottenere una valutazione davvero indipendente.</div>
+    </div>
+
+  </div>
+</div><!-- /tab-critico -->
+
+
+<!-- ─── TAB 4: SCHEMA PROGRESSIVO ─────────────────── -->
+<div id="tab-prog" class="panel">
+  <div class="sec-intro">
+    <h2>Come evolve un prompt: lo schema progressivo</h2>
+    <p>Lo stesso obiettivo, tre livelli di sofisticazione. Ogni esempio mostra cosa aggiunge ogni livello e perché produce risultati qualitativamente diversi. La logica è sempre la stessa: parti dalla struttura minima (ruolo + obiettivo), poi aggiungi contesto e vincoli, infine trasforma l'IA in un revisore critico.</p>
+  </div>
+
+  <!-- Esempio 1 -->
+  <div class="progblock">
+    <div class="proghead">
+      <h3>Esempio 1 — pianificare un viaggio</h3>
+      <p>Come la struttura del prompt cambia la qualità della risposta</p>
+    </div>
+    <div class="progstep">
+      <div class="slabel base">🟢 Base — obiettivo semplice</div>
+      <div class="ptext" style="margin-bottom:0">"Pianifica un viaggio di 5 giorni a Lisbona per giugno."</div>
+      <div class="simprov">Cosa manca: nessun contesto su budget, interessi, chi viaggia. L'IA produce l'itinerario medio statistico, non quello adatto a te.</div>
+    </div>
+    <div class="progstep">
+      <div class="slabel medio">🟡 Medio — contesto + vincoli</div>
+      <div class="ptext" style="margin-bottom:0">"Pianifica un viaggio di 5 giorni a Lisbona per giugno. Budget giornaliero: 100€ tutto incluso. Siamo in 2, preferiamo quartieri autentici ai monumenti. Non includere tour organizzati. Crea un itinerario giorno per giorno con stima del costo per ogni tappa."</div>
+      <div class="simprov">Cosa aggiunge: contesto reale, vincolo di budget, preferenze specifiche, formato richiesto. L'output è personalizzato e direttamente utilizzabile.</div>
+    </div>
+    <div class="progstep">
+      <div class="slabel avanzato">🔴 Avanzato — revisore critico</div>
+      <div class="ptext" style="margin-bottom:0">"Ho pianificato questo itinerario per Lisbona: <mark>[incolla il tuo piano]</mark>. Dimmi: (1) i 3 errori più comuni che i turisti fanno in questo itinerario e che ho ripetuto, (2) cosa sto sottovalutando in termini di costi nascosti o tempistiche, (3) un'alternativa a una delle giornate che valga di più per rapporto qualità/autenticità. Non validare il piano: cerca i difetti."</div>
+      <div class="simprov">Cosa aggiunge: dopo aver costruito il tuo piano, usi l'IA come revisore critico. Questo è il livello in cui il valore reale viene estratto — non nella fase di generazione, ma in quella di stress test.</div>
+    </div>
+  </div>
+
+  <!-- Esempio 2 -->
+  <div class="progblock">
+    <div class="proghead">
+      <h3>Esempio 2 — migliorare un testo scritto</h3>
+      <p>La progressione dall'assistenza alla co-analisi critica</p>
+    </div>
+    <div class="progstep">
+      <div class="slabel base">🟢 Base — compito semplice</div>
+      <div class="ptext" style="margin-bottom:0">"Correggi gli errori in questo testo: <mark>[testo]</mark>"</div>
+      <div class="simprov">Funziona, ma è limitato: ottieni solo correzioni grammaticali. Non impari dove è debole la tua scrittura né sviluppi autonomia.</div>
+    </div>
+    <div class="progstep">
+      <div class="slabel medio">🟡 Medio — criteri espliciti e formato</div>
+      <div class="ptext" style="margin-bottom:0">"Analizza questo testo su tre dimensioni nell'ordine indicato: (1) chiarezza del messaggio principale, (2) coerenza logica tra i paragrafi, (3) errori grammaticali. Per ogni dimensione indica i problemi trovati e come li correggerei. Non riscrivere il testo."</div>
+      <div class="simprov">Cosa aggiunge: criteri espliciti, ordine di priorità, formato output definito. Non deleghi la riscrittura: impari a correggere.</div>
+    </div>
+    <div class="progstep">
+      <div class="slabel avanzato">🔴 Avanzato — lettore avversariale</div>
+      <div class="ptext" style="margin-bottom:0">"Ho scritto questa proposta/lettera: <mark>[testo]</mark>. La tesi centrale è: <mark>[la tua tesi]</mark>. Agisci come un lettore scettico e intelligente che vuole smontare l'argomentazione. Dimmi: dove l'argomentazione è più debole, quali affermazioni non sono supportate da prove, quali obiezioni un lettore critico farebbe alla prima lettura. Non dirmi cosa funziona."</div>
+      <div class="simprov">Cosa aggiunge: simula il lettore avversariale. Essenziale per testi importanti — proposte commerciali, lettere formali, contenuti pubblicati.</div>
+    </div>
+  </div>
+
+  <!-- Esempio 3 -->
+  <div class="progblock">
+    <div class="proghead">
+      <h3>Esempio 3 — imparare una nuova competenza</h3>
+      <p>La differenza tra ricevere informazioni e costruire comprensione</p>
+    </div>
+    <div class="progstep">
+      <div class="slabel base">🟢 Base — spiegazione semplice</div>
+      <div class="ptext" style="margin-bottom:0">"Spiegami come funziona <mark>[argomento]</mark>."</div>
+      <div class="simprov">Produce una spiegazione standard. Rischio alto: si tende ad accettare la prima risposta senza verificare se si è capito davvero.</div>
+    </div>
+    <div class="progstep">
+      <div class="slabel medio">🟡 Medio — struttura + domanda di test</div>
+      <div class="ptext" style="margin-bottom:0">"Spiegami come funziona <mark>[argomento]</mark> seguendo questa struttura: (1) spiegazione in 3 righe per un principiante, (2) un esempio pratico dalla vita reale, (3) la domanda più importante che dovrei pormi per capire se ho davvero capito. Nient'altro."</div>
+      <div class="simprov">Cosa aggiunge: la domanda finale trasforma la spiegazione in un test di comprensione attivo. Non sei più passivo di fronte all'output.</div>
+    </div>
+    <div class="progstep">
+      <div class="slabel avanzato">🔴 Avanzato — inversione del ruolo</div>
+      <div class="ptext" style="margin-bottom:0">"Ho studiato <mark>[argomento]</mark>. Ecco la mia spiegazione con parole mie: <mark>[tua spiegazione]</mark>. Agisci come un esperto esigente: dimmi dove la mia comprensione è superficiale, dove uso termini in modo impreciso, quale concetto fondamentale non ho capito appieno. Non validare quello che ho capito bene: voglio solo le lacune."</div>
+      <div class="simprov">Cosa aggiunge: invertire il ruolo (tu spieghi, l'IA valuta) è il modo più efficace per distinguere la comprensione reale da quella percepita.</div>
+    </div>
+  </div>
+
+</div><!-- /tab-prog -->
+
+
+<!-- ─── TAB 5: PRIVACY ─────────────────────────────── -->
+<div id="tab-privacy" class="panel">
+  <div class="sec-intro">
+    <h2>Privacy e sicurezza dei dati: cosa devi sapere</h2>
+    <p>Quando usi un servizio di IA generativa, stai interagendo con infrastrutture di terze parti. Capire cosa succede ai tuoi dati fa parte dell'uso consapevole dello strumento — non è paranoia, è igiene digitale.</p>
+  </div>
+
+  <div class="ibox warn">
+    <span class="ibox-ico">🚨</span>
+    <div>
+      <h4>Regola d'oro: non inserire mai dati che non daresti a uno sconosciuto</h4>
+      <p>Ogni testo che inserisci in un sistema di IA può essere memorizzato, analizzato o usato per addestrare modelli futuri — a seconda del servizio e delle impostazioni che hai (o non hai) configurato. Prima di incollare qualcosa, chiediti: "Mi dispiacerebbe se questo diventasse pubblico?"</p>
+    </div>
+  </div>
+
+  <h3 class="sub-title">⛔ Dati da non inserire mai</h3>
+
+  <div class="priv-rule">
+    <div class="priv-icon">🪪</div>
+    <div>
+      <h4>Dati identificativi personali</h4>
+      <p>Codice fiscale, numero di carta d'identità, passaporto, tessera sanitaria, indirizzo di casa. Anche se vuoi compilare un modulo o capire un documento, riformula la richiesta con valori fittizi o anonimi — il risultato è identico.</p>
+    </div>
+  </div>
+
+  <div class="priv-rule">
+    <div class="priv-icon">💳</div>
+    <div>
+      <h4>Dati finanziari</h4>
+      <p>Numeri di conto corrente, IBAN, credenziali bancarie, numeri di carta di credito, PIN. Nessun servizio di IA legittimo ha bisogno di questi dati per funzionare.</p>
+    </div>
+  </div>
+
+  <div class="priv-rule">
+    <div class="priv-icon">🏥</div>
+    <div>
+      <h4>Dati sanitari</h4>
+      <p>Diagnosi, referti, terapie farmacologiche, dati di terze persone. Per ottenere spiegazioni mediche generali, usa scenari ipotetici anonimi — "una persona con queste caratteristiche" — non i tuoi dati reali.</p>
+    </div>
+  </div>
+
+  <div class="priv-rule">
+    <div class="priv-icon">🔑</div>
+    <div>
+      <h4>Credenziali e password</h4>
+      <p>Mai inserire password, PIN, codici di accesso o domande di sicurezza. Nemmeno per chiederle nel contesto di "questa password è sicura?".</p>
+    </div>
+  </div>
+
+  <div class="priv-rule">
+    <div class="priv-icon">👥</div>
+    <div>
+      <h4>Dati di terze persone</h4>
+      <p>Messaggi privati di altri, dati personali di colleghi, clienti, familiari. Hai una responsabilità legale (GDPR) sulla gestione dei dati altrui. Prima di incollare qualsiasi testo che riguarda altri, anonimizzalo sistematicamente.</p>
+    </div>
+  </div>
+
+  <div class="priv-rule">
+    <div class="priv-icon">🏢</div>
+    <div>
+      <h4>Documenti aziendali riservati</h4>
+      <p>Contratti, offerte commerciali, dati di clienti, strategie interne, codice sorgente proprietario. Prima di usare l'IA per lavoro, verifica la policy aziendale sull'uso degli strumenti AI.</p>
+    </div>
+  </div>
+
+  <div class="priv-rule">
+    <div class="priv-icon">📸</div>
+    <div>
+      <h4>Foto di persone</h4>
+      <p>Caricare foto di persone (incluse foto di famiglia, selfie, immagini di minori) in sistemi di IA espone dati biometrici. Le funzioni di analisi di immagini vanno usate con cautela e solo su foto di oggetti, paesaggi o immagini pubbliche.</p>
+    </div>
+  </div>
+
+  <h3 class="sub-title">✅ Buone pratiche da adottare</h3>
+
+  <div class="ibox tip">
+    <span class="ibox-ico">✔️</span>
+    <div>
+      <h4>Prima di usare un nuovo servizio IA: 3 domande da farti</h4>
+      <ul>
+        <li>I miei dati vengono usati per addestrare il modello? (cerca "data training" o "opt-out" nelle impostazioni)</li>
+        <li>Esiste un'opzione per disattivare la memorizzazione delle conversazioni?</li>
+        <li>Se uso la versione gratuita, qual è il "prodotto" che il servizio sta vendendo?</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ibox tip">
+    <span class="ibox-ico">🔒</span>
+    <div>
+      <h4>Come anonimizzare un testo prima di incollarlo</h4>
+      <ul>
+        <li>Sostituisci i nomi reali con [Nome], [Azienda], [Città], [Importo]</li>
+        <li>Rimuovi date specifiche, codici o riferimenti identificativi</li>
+        <li>Parafrasa invece di incollare documenti originali</li>
+        <li>Test rapido: "se questo testo fosse pubblicato online, sarei a disagio?"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ibox info">
+    <span class="ibox-ico">ℹ️</span>
+    <div>
+      <h4>Versione gratuita vs. versione a pagamento</h4>
+      <p>Le versioni gratuite tendono a usare più dati dell'utente per addestrare i modelli. Le versioni a pagamento o enterprise offrono in genere garanzie più forti sulla non memorizzazione. Ogni servizio ha policy diverse: verificare non è opzionale.</p>
+    </div>
+  </div>
+
+  <h3 class="sub-title">💬 Un prompt per valutare un nuovo strumento IA</h3>
+  <div class="pgrid">
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pmeta"><span class="badge b-privacy">Privacy</span><span class="pscene">Valutare un nuovo servizio IA</span></div>
+        <button class="copybtn" onclick="copyP(this)">📋 Copia</button>
+      </div>
+      <div class="ptext">Sto valutando di usare il servizio IA: <mark>[nome del servizio]</mark>
+
+Dimmi: (1) quali sono le domande principali sulla privacy che dovrei fare prima di usarlo, (2) dove posso trovare la sua policy sulla gestione dei dati, (3) quali categorie di dati non dovrei mai inserire in qualsiasi servizio IA, indipendentemente dal fornitore.
+
+Non darmi una valutazione del servizio: non sei aggiornato in tempo reale. Forniscimi solo il framework per valutarlo in autonomia.</div>
+      <div class="pwhy">Chiedere un framework di valutazione invece di una valutazione specifica evita di affidarsi a informazioni potenzialmente obsolete. Impari a valutare autonomamente.</div>
+    </div>
+  </div>
+
+</div><!-- /tab-privacy -->
+
+
+<!-- ─── TAB 6: GENITORI ────────────────────────────── -->
+<div id="tab-genitori" class="panel">
+  <div class="sec-intro">
+    <h2>Guida per i genitori: accompagnare i giovani nell'uso dell'IA</h2>
+    <p>L'IA generativa è uno strumento che i ragazzi incontreranno a scuola, al lavoro e nella vita quotidiana. Il compito dei genitori non è vietare o ignorare, ma accompagnare — sviluppando nei giovani le competenze critiche che li proteggeranno nel tempo.</p>
+  </div>
+
+  <div class="ibox parent">
+    <span class="ibox-ico">🧭</span>
+    <div>
+      <h4>Il principio fondamentale</h4>
+      <p>Vietare l'IA ai ragazzi è come vietare internet negli anni 2000: inefficace e controproducente. Il vero obiettivo è insegnare a usarla come strumento, non a dipenderne come stampella cognitiva. La differenza è tutta nella qualità dell'interazione.</p>
+    </div>
+  </div>
+
+  <h3 class="sub-title">👶 Bambini — 8-11 anni</h3>
+
+  <div class="ibox parent">
+    <span class="ibox-ico">📋</span>
+    <div>
+      <h4>Prerequisito per il genitore</h4>
+      <p>Prima di accompagnare un bambino nell'uso dell'IA è necessario aver acquisito le conoscenze di base sullo strumento — ad esempio attraverso il mini corso "Navigare l'IA generativa". Guidare senza conoscere le limitazioni fondamentali (allucinazioni, sycophancy, assenza di comprensione reale) espone al rischio concreto di trasmettere abitudini sbagliate invece di prevenirle.</p>
+    </div>
+  </div>
+
+  <div class="prt-card">
+    <h3>Usare l'IA insieme, mai da soli <span class="atag">8–11 anni</span></h3>
+    <p>In questa fascia d'età l'IA va usata esclusivamente con un adulto presente. L'obiettivo non è fare compiti, ma esplorare: "Guarda, possiamo chiedere come funziona il vulcano" — e poi verificare su un libro o su un sito enciclopedico.</p>
+    <p><strong>Prompt da fare insieme:</strong> "Spiegaci come funziona <mark>[argomento]</mark> come se avessimo 10 anni. Usa un paragone con qualcosa che conosciamo già." Dopo la risposta: "Secondo te è giusto quello che ha detto?"</p>
+  </div>
+
+  <div class="prt-card">
+    <h3>Insegnare la verifica come gioco <span class="atag">8–11 anni</span></h3>
+    <p>Dopo aver ricevuto una risposta dall'IA, sfida il bambino a trovare una fonte che confermi o smentisca almeno una delle informazioni. Fallo diventare un gioco, non un compito: "L'IA ha detto X — è vero?"</p>
+    <p>Questo costruisce la verifica come abitudine naturale, non come diffidenza verso la tecnologia.</p>
+  </div>
+
+  <h3 class="sub-title">📱 Ragazzi — 12-15 anni</h3>
+
+  <div class="prt-card">
+    <h3>La regola "spiega tu prima" <span class="atag">12–15 anni</span></h3>
+    <p>Prima di usare l'IA per un compito scolastico, il ragazzo deve spiegare a voce (o in forma scritta) cosa sa già sull'argomento. Solo dopo può usare l'IA per approfondire o confrontare.</p>
+    <p>Questo impedisce che l'IA sostituisca il pensiero: il lavoro cognitivo è già stato fatto, e l'IA diventa un interlocutore di verifica — non un sostituto.</p>
+  </div>
+
+  <div class="prt-card">
+    <h3>No al copia-incolla: la regola d'oro da far rispettare <span class="atag">12–15 anni</span></h3>
+    <p>Il copia-incolla diretto dell'output IA è il comportamento più dannoso per lo sviluppo cognitivo — non perché sia "barare" sul compito, ma perché spegne il processo di elaborazione che produce comprensione reale.</p>
+    <p><strong>Soluzione pratica:</strong> chiedi al ragazzo di leggere la risposta dell'IA, chiudere la pagina, e riscrivere con le proprie parole. Non è lo stesso testo: è la sua comprensione di quel testo — ed è enormemente più utile.</p>
+  </div>
+
+  <div class="prt-card">
+    <h3>Mostrare le allucinazioni in diretta <span class="atag">12–15 anni</span></h3>
+    <p>Chiedi all'IA di inventare la biografia di un personaggio storico minore, o una citazione di un autore famoso. Spesso produrrà dettagli plausibili ma falsi. Mostrarlo in diretta è più efficace di qualsiasi spiegazione.</p>
+    <p><strong>Prompt da fare insieme:</strong> "Cita una frase celebre di <mark>[autore poco noto]</mark>" — poi cercate insieme se esiste davvero.</p>
+  </div>
+
+  <h3 class="sub-title">🎓 Adolescenti — 16-18 anni</h3>
+
+  <div class="prt-card">
+    <h3>Il prompt come esercizio di pensiero critico <span class="atag">16–18 anni</span></h3>
+    <p>A questa età i ragazzi possono imparare a costruire prompt strutturati. Insegna la struttura in 4 elementi: ruolo, contesto, obiettivo, formato. Un prompt ben costruito richiede chiarezza di pensiero — è già un esercizio cognitivo indipendente dallo strumento.</p>
+  </div>
+
+  <div class="prt-card">
+    <h3>Usare l'IA per prepararsi alle interrogazioni o ai dibattiti <span class="atag">16–18 anni</span></h3>
+    <p><strong>Prompt utile per i ragazzi:</strong></p>
+    <div class="ptext" style="font-size:.88rem;margin:.7rem 0">Devo sostenere la tesi che <mark>[argomento]</mark> a scuola. Dimmi: (1) i 3 argomenti contrari più forti che potrebbe usarmi contro il professore o un compagno, (2) come potrei rispondervi, (3) quale dato o esempio mi manca per rendere la mia tesi più solida.</div>
+    <p>Questo usa l'IA come allenamento al ragionamento avversariale — molto più utile che farsi scrivere il tema.</p>
+  </div>
+
+  <div class="prt-card">
+    <h3>Segnali di uso problematico da osservare <span class="atag">tutte le età</span></h3>
+    <p>Presta attenzione se il ragazzo:</p>
+    <ul>
+      <li>Non riesce a spiegare con parole sue qualcosa che "sa" grazie all'IA</li>
+      <li>Usa l'IA per decisioni che potrebbe prendere autonomamente</li>
+      <li>Si fida automaticamente di ogni risposta senza verificare</li>
+      <li>Usa l'IA in modo emotivo (per conforto, compagnia, validazione costante)</li>
+      <li>Non tollera l'incertezza e cerca sempre la risposta "definitiva"</li>
+      <li>Non sa riconoscere il confine tra la propria idea e quella generata dalla macchina</li>
+    </ul>
+  </div>
+
+  <div class="ibox warn">
+    <span class="ibox-ico">⚠️</span>
+    <div>
+      <h4>L'IA non è uno psicologo né un confidente</h4>
+      <p>I ragazzi possono sviluppare un attaccamento emotivo verso i chatbot AI, percependoli come empatici e comprensivi. È importante chiarire che l'IA genera risposte statisticamente "calde" — non comprende davvero, non ricorda davvero, e non può sostituire il supporto umano in momenti di difficoltà.</p>
+    </div>
+  </div>
+
+  <div class="ibox parent">
+    <span class="ibox-ico">🔒</span>
+    <div>
+      <h4>Privacy: cosa insegnare ai ragazzi</h4>
+      <ul>
+        <li>Mai inserire nome completo, indirizzo, scuola, numero di telefono</li>
+        <li>Mai caricare foto proprie o di amici</li>
+        <li>Spiegare la differenza tra "gratis" e "privato": i servizi gratuiti usano i dati</li>
+        <li>Verificare con il genitore prima di creare account su nuove piattaforme IA</li>
+        <li>Non usare l'IA per parlare di problemi personali delicati: non è uno psicologo, e la conversazione potrebbe non essere privata</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /tab-genitori -->
+
+
+</main><!-- /main -->
+
+<!-- ═══ FOOTER ═══════════════════════════════════════ -->
+<footer class="ftr">
+  <div class="ftr-credits">
+    <strong>Realizzato da Vincenzo Carlone con l'ausilio di Claude Sonnet — Giugno 2026.</strong><br>
+    Uso esclusivamente divulgativo. Per info: <a href="mailto:vcarlone@paretopulse.it">vcarlone@paretopulse.it</a><br>
+    Complemento al mini corso "Navigare l'IA generativa" &middot; <a href="https://paretopulse.it" target="_blank">paretopulse.it</a>
+  </div>
+</footer>
+
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tabbtn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyP(btn) {
+  const card = btn.closest('.pcard');
+  const el = card.querySelector('.ptext');
+  const text = (el.innerText || el.textContent).trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copiato';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = '📋 Copia'; btn.classList.remove('done'); }, 2000);
+  }).catch(() => {
+    btn.textContent = '✓ OK';
+    setTimeout(() => { btn.textContent = '📋 Copia'; }, 1500);
+  });
+}
+</script>
+</body>
+</html>
